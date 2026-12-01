@@ -1156,7 +1156,7 @@
         </div>
         <div class="buttons-row" style="margin-bottom:15px;">
           <button class="main-button" id="collectDustBtn">
-            ✨ Collect Dust
+             Collect Dust
           </button>
         </div>
         <div class="buttons-row" style="margin-bottom:30px;">
@@ -1177,7 +1177,7 @@
         </div>
         <div style="margin-top:30px;text-align:center;">
           <h3 style="color:#64ffda;margin-bottom:15px;">
-            ✨ Dust Field
+             Dust Field
           </h3>
           <p style="color:#b0bec5;margin-bottom:15px;font-size:0.9rem;">
             Click sparkles to gain
@@ -1944,7 +1944,7 @@
                 btn.disabled = true;
                 const remaining = getDustTime() - (Date.now() - gameState.lastDustCollection);
                 const h = Math.floor(remaining/3600000), m = Math.floor((remaining%3600000)/60000), s = Math.floor((remaining%60000)/1000);
-                btn.textContent = `✨ Collect Dust (${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')})`;
+                btn.textContent = ` Collect Dust (${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')})`;
             }
         }
         function calculateMultipliers() {
