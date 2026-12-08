@@ -508,3 +508,4 @@
         #convertToMulti { /* uses default .main-button background */ }
         #collectDustBtn { background: linear-gradient(135deg, var(--glow-primary), var(--glow-secondary)) !important; color: #000 !important; }
         /* Fix button text contrast: colored buttons get dark text */
+
