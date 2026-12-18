@@ -429,6 +429,17 @@
                 updateRespecButton();
             }
             document.getElementById('respecBtn').onclick = performRespec;
+            // ===== Test tab: single-currency reset buttons (upgrades, milestones and stats are kept) =====
+            function testResetCurrency(key, label, initial) {
+                gameState[key] = initial;
+                saveGame();
+                updateDisplay();
+                showNotification(`Test: ${label} reset!`);
+            }
+            document.getElementById('testResetAge').onclick = () => testResetCurrency('universeAge', 'Universe Age', 0);
+            document.getElementById('testResetEnergy').onclick = () => testResetCurrency('cosmicEnergy', 'Cosmic Energy', 1);
+            document.getElementById('testResetDarkMatter').onclick = () => testResetCurrency('darkMatter', 'Dark Matter', 0);
+            document.getElementById('testResetQuantum').onclick = () => testResetCurrency('quantumLeaps', 'Quantum Leap', 0);
             loadGame();
             // Restart spawn timer with saved upgrade levels
             clearInterval(spawnTimer);
