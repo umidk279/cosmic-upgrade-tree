@@ -85,6 +85,10 @@
           <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
           <span class="tab-text">Settings</span>
         </div>
+        <div class="tab" data-tab="test">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 21h16L14 9V3M7.5 15h9"/></svg></span>
+          <span class="tab-text">Test</span>
+        </div>
       </div>
       <div class="tab-content active" id="cosmic-research">
         <div class="upgrades-grid" id="cosmicUpgrades">
@@ -331,6 +335,22 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
+      <div class="tab-content" id="test">
+        <div style="text-align:center;margin-bottom:30px;">
+          <h2 style="color:var(--glow-primary);font-size:1.8rem;text-shadow:0 0 15px var(--glow-primary);margin-bottom:8px;letter-spacing:2px;">
+            TEST
+          </h2>
+          <p style="color:var(--glow-secondary);opacity:0.8;font-size:0.95rem;">
+            Reset a single currency back to its starting value — upgrades, milestones and other stats are kept
+          </p>
+        </div>
+        <div class="buttons-row" style="margin-bottom:15px;">
+          <button class="main-button" id="testResetAge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Reset Universe Age</button>
+          <button class="main-button" id="testResetEnergy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Reset Cosmic Energy</button>
+          <button class="main-button" id="testResetDarkMatter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-12-7 6 6 0 0 0 12 7z"/></svg> Reset Dark Matter</button>
+          <button class="main-button" id="testResetQuantum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 6-7 14L5 8zM5 8h14M12 2v20"/></svg> Reset Quantum Leap</button>
         </div>
       </div>
     </div>
