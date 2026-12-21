@@ -1,7 +1,7 @@
         function saveGame() {
             try {
                 localStorage.setItem('cosmicUpgradeTree', JSON.stringify({...gameState, lastSaveTime: Date.now()}));
-            } catch(e) {}
+            } catch(e) { console.warn('cosmic-upgrade-tree: save failed', e); }
         }
         function loadGame() {
             try {
@@ -30,16 +30,17 @@
                     // Offline progress at 2x normal rate (was /5 at 10x/sec, now ×2 at 1x/sec)
                     const offlineEnergy = gameState.energyGeneration * mults.energy * offlineSec * 2;
                     const offlineAge = offlineSec * mults.time * 2;
-                    gameState.cosmicEnergy += offlineEnergy;
-                    gameState.universeAge += offlineAge;
+                    // Same overflow ceilings as the live game loop (Infinity would display as 0.00)
+                    gameState.cosmicEnergy = Math.min(gameState.cosmicEnergy + offlineEnergy, 1e308);
+                    gameState.universeAge = Math.min(gameState.universeAge + offlineAge, 1e100);
                     if (gameState.upgrades.darkMatterGen) {
                         const potential = Math.pow(gameState.cosmicEnergy, 0.13) + 1;
                         let genRate = 0.01;
-                        const mCount = gameState.milestones.filter(m=>m).length;
+                        const mCount = milestoneCount();
                         if (mCount >= 1) genRate += 0.02;
                         if (gameState.upgrades.ohItWasSlow) genRate += 0.04;
                         if (mCount >= 8) genRate += 0.08;
-                        gameState.darkMatter += (potential * genRate * mults.darkMatter * offlineSec) / 5;
+                        gameState.darkMatter = Math.min(gameState.darkMatter + (potential * genRate * mults.darkMatter * offlineSec) / 5, 1e308);
                     }
                     if (gameState.upgrades.thisCanBeGenerated) gameState.dust += 0.001 * offlineSec;
                     const hrs = Math.floor(offlineTime/3600000), mins = Math.floor((offlineTime%3600000)/60000);
@@ -49,9 +50,8 @@
                 renderActiveTab();
                 updateMilestones();
                 updateNotationButtons();
-                updateRespecButton();
                 renderChallenges();
-            } catch(e) {}
+            } catch(e) { console.warn('cosmic-upgrade-tree: load failed', e); }
         }
         let cosmicMusicStarted = false;
         function startCosmicMusic() {
@@ -116,68 +116,16 @@
             }
         }
         function init() {
-                        const starsContainer = document.getElementById('stars');
-            // Apply saved colors + regenerate stars with saved count
+            const starsContainer = document.getElementById('stars');
+            // Sync the saved star count into the slider, then build the starfield with the shared
+            // generator (also used by setStarCount) instead of a second inline copy of the same code.
             if (gameState.starCount !== undefined) {
                 const ssSlider = document.getElementById('starsSlider');
                 if (ssSlider) ssSlider.value = gameState.starCount;
                 const ssVal = document.getElementById('starsValue');
                 if (ssVal) ssVal.textContent = gameState.starCount;
             }
-            // Star shape SVGs (same family as dust field, minus the plus/cross)
-            // Filled so they glow as solid shapes; inherit color via currentColor.
-            const starShapes = [
-                '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3c1 4.5 2.5 6 7 7-4.5 1-6 2.5-7 7-1-4.5-2.5-6-7-7 4.5-1 6-2.5 7-7z"/></svg>',
-                '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3 6 6 4-6 4-3 6-3-6-6-4 6-4z"/></svg>',
-                '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="2.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>'
-            ];
-            // Soft nebula clouds (3 colors, drifting slowly)
-            const nebulae = [
-                {cls: 'cyan', size: 300, top: '10%',  left: '5%',   delay: 0},
-                {cls: 'pink', size: 250, top: '60%',  left: '70%',  delay: 5},
-                {cls: 'gold', size: 200, top: '40%',  left: '40%',  delay: 10},
-                {cls: 'cyan', size: 180, top: '75%',  left: '15%',  delay: 7},
-            ];
-            nebulae.forEach(n => {
-                const el = document.createElement('div');
-                el.className = 'nebula ' + n.cls;
-                el.style.width = el.style.height = n.size + 'px';
-                el.style.top = n.top;
-                el.style.left = n.left;
-                el.style.animationDelay = n.delay + 's';
-                starsContainer.appendChild(el);
-            });
-            // Multi-layer parallax starfield
-            // Layer configs: [count, sizeRange, layerClass, colorWeights, shapeChance]
-            //   shapeChance = probability a star gets an SVG shape (only near layer, since
-            //   shapes are invisible at far/mid sizes).
-            const layers = [
-                {count: Math.round((gameState.starCount !== undefined ? gameState.starCount : 155) * 80 / 155),  sizeMin: 0.5, sizeMax: 1.5, layer: 'far',  colors: ['white','white','white','cyan','pink','gold'], shapeChance: 0},
-                {count: Math.round((gameState.starCount !== undefined ? gameState.starCount : 155) * 50 / 155),  sizeMin: 1.5, sizeMax: 2.5, layer: 'mid',  colors: ['white','white','cyan','pink','gold'],         shapeChance: 0},
-                {count: Math.max(0, (gameState.starCount !== undefined ? gameState.starCount : 155) - Math.round((gameState.starCount !== undefined ? gameState.starCount : 155) * 80 / 155) - Math.round((gameState.starCount !== undefined ? gameState.starCount : 155) * 50 / 155)),  sizeMin: 3,   sizeMax: 6,   layer: 'near', colors: ['white','cyan','pink','gold'],                 shapeChance: 0.6},
-            ];
-            layers.forEach(layer => {
-                for (let i = 0; i < layer.count; i++) {
-                    const color = layer.colors[Math.floor(Math.random() * layer.colors.length)];
-                    const size = Math.random() * (layer.sizeMax - layer.sizeMin) + layer.sizeMin;
-                    const useShape = layer.shapeChance > 0 && Math.random() < layer.shapeChance;
-                    const star = document.createElement('div');
-                    star.className = 'star ' + layer.layer + ' ' + color + (useShape ? ' shaped' : '');
-                    star.style.left = Math.random() * 100 + '%';
-                    star.style.top = Math.random() * 100 + '%';
-                    star.style.animationDelay = Math.random() * 4 + 's';
-                    star.style.animationDuration = (Math.random() * 2 + (layer.layer === 'far' ? 3 : layer.layer === 'mid' ? 2.5 : 2)) + 's';
-                    if (useShape) {
-                        // SVG shape — sized in px so the shape detail is visible
-                        star.innerHTML = starShapes[Math.floor(Math.random() * starShapes.length)];
-                        star.style.width = star.style.height = size + 'px';
-                    } else {
-                        // Plain circle dot
-                        star.style.width = star.style.height = size + 'px';
-                    }
-                    starsContainer.appendChild(star);
-                }
-            });
+            regenerateStars(starsContainer, gameState.starCount !== undefined ? gameState.starCount : 155);
             // Periodic shooting stars
             function spawnShootingStar() {
                 const ss = document.createElement('div');
@@ -271,7 +219,6 @@
                     if (!card || card.classList.contains('maxed')) return;
                     const upgrade = allUpgrades.find(u => u.id === card.dataset.id);
                     if (upgrade) buyUpgrade(upgrade);
-                    const powerId = card.dataset.powerId || card.closest('[data-power-id]')?.dataset.powerId;
                 };
             });
             // Power upgrade click handler
@@ -469,6 +416,7 @@
             updateMilestones();
             updateNotationButtons();
             renderChallenges();
+            updateRespecButton(); // lives in init scope; shows the loaded respec cooldown right away
             // Resume active challenge on reload
             if (gameState.activeChallenge === 'chaotic') {
                 startChaoticMovement();
@@ -482,6 +430,5 @@
             setInterval(saveGame, 10000);
             setInterval(checkMusicState, 5000);
             setInterval(updateRespecButton, 1000);
-            setInterval(function() { if (getActiveTabId() === 'challenges') renderChallenges(); }, 5000);
         }
         window.onload = init;
