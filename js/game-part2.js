@@ -77,22 +77,7 @@
                 }
             }
         ];
-        // Super-logarithm (base b) — iterative version of the user-provided recursive function.
-        // Used by the 'cheaper' upgrade to root power upgrade prices.
-        // Clamped to a minimum of 1 so small inputs don't make prices MORE expensive.
-        function slog_b(x, b) {
-            let result = 0;
-            while (x > 1) {
-                result = 1 + result;
-                x = Math.log(x) / Math.log(b);
-            }
-            if (x > 0 && x <= 1) {
-                result = result + (x - 1);
-            } else if (x <= 0) {
-                result = result + (x - 1);
-            }
-            return Math.max(1, result);
-        }
+
         function getPowerCost(pu, lvl) {
             if (lvl === 0) return pu.base;
             // Compute in LOG10 space to avoid overflow at high levels.
@@ -160,6 +145,14 @@
             {key: 'ultimate', threshold: 1e40, resource: 'cosmicEnergy', msg: '🌟 ULTIMATE: 1e40 achieved!'},
             {key: 'quantumSci', threshold: 1e15, resource: 'quantumLeaps', msg: '🔬 Quantum scientific notation!'}
         ];
+        // Number-name tiers for the default notation. Hoisted to module scope because
+        // formatNumber runs ~10x per tick and used to rebuild this array on every call.
+        const NUMBER_TIERS = [
+            {t:1e36,s:'',sci:true},
+            {t:1e33,s:'DE'}, {t:1e30,s:'NO'}, {t:1e27,s:'OC'}, {t:1e24,s:'SP'},
+            {t:1e21,s:'SX'}, {t:1e18,s:'QI'}, {t:1e15,s:'QA'},
+            {t:1e12,s:'T'}, {t:1e9,s:'B'}, {t:1e6,s:'M'}, {t:1e3,s:'K'}, {t:0,s:''}
+        ];
         function formatNumber(num, isQL = false) {
             if (!isFinite(num) || isNaN(num) || num === 0) return isQL ? '0' : '0.00';
             if (num < 0) return '-' + formatNumber(-num, isQL);
@@ -169,13 +162,7 @@
                 return num.toExponential(2);
             }
             // Default mode: named tiers up to decillion (DE), then scientific
-            const tiers = [
-                {t:1e36,s:'',sci:true},
-                {t:1e33,s:'DE'}, {t:1e30,s:'NO'}, {t:1e27,s:'OC'}, {t:1e24,s:'SP'},
-                {t:1e21,s:'SX'}, {t:1e18,s:'QI'}, {t:1e15,s:'QA'},
-                {t:1e12,s:'T'}, {t:1e9,s:'B'}, {t:1e6,s:'M'}, {t:1e3,s:'K'}, {t:0,s:''}
-            ];
-            const tier = tiers.find(t => num >= t.t);
+            const tier = NUMBER_TIERS.find(t => num >= t.t);
             if (tier.sci) return num.toExponential(2);
             const val = tier.t ? num/tier.t : num;
             return (isQL && num < 1000 ? Math.floor(val) : val.toFixed(2)) + tier.s;
@@ -451,11 +438,15 @@
         function stopChaoticMovement() {
             renderActiveTab();
         }
+        let notificationTimer = null;
         function showNotification(msg) {
             const notif = document.getElementById('notification');
             notif.textContent = msg;
             notif.classList.add('show');
-            setTimeout(() => notif.classList.remove('show'), 3000);
+            // Cancel the previous hide-timer: otherwise an older notification's timer can
+            // hide a newer message that was shown less than 3 s ago.
+            clearTimeout(notificationTimer);
+            notificationTimer = setTimeout(() => notif.classList.remove('show'), 3000);
         }
         function checkNotifications() {
             notifications.forEach(n => {
@@ -481,14 +472,14 @@
             updateDisplay();
         }
         function updateDustButton() {
-            const btn = document.getElementById('collectDustBtn');
+            const btn = ui('collectDustBtn');
             if (canCollectDust()) {
                 btn.disabled = false;
-                btn.textContent = `✨ Collect ${getDustGain()} Dust (Ready!)`;
+                setText(btn, `✨ Collect ${getDustGain()} Dust (Ready!)`);
             } else {
                 btn.disabled = true;
                 const remaining = getDustTime() - (Date.now() - gameState.lastDustCollection);
                 const h = Math.floor(remaining/3600000), m = Math.floor((remaining%3600000)/60000), s = Math.floor((remaining%60000)/1000);
-                btn.textContent = ` Collect Dust (${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')})`;
+                setText(btn, ` Collect Dust (${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')})`);
             }
         }
