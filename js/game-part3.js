@@ -1,3 +1,7 @@
+        // Number of completed milestones (multipliers, DM generation, offline progress).
+        // Lives here, before its first runtime use in gameLoop, so this file is self-contained
+        // (the files are deployed one at a time; each must work with the previous neighbours).
+        function milestoneCount() { return gameState.milestones.filter(m => m).length; }
         function calculateMultipliers() {
             let mults = {energy: 1, darkMatter: 1, quantum: 1, time: 1};
             const s = gameState;
@@ -23,7 +27,7 @@
                     s[`received_${u.id}`] = true;
                 }
             });
-            let mCount = s.milestones.filter(m=>m).length;
+            const mCount = milestoneCount();
             if (mCount > 1) mults.energy *= Math.pow(1.5, mCount - 1);
             if (mCount >= 3) mults.darkMatter *= Math.pow(1.2, mCount - 1);
             if (mCount >= 6) mults.darkMatter *= 1.5;
@@ -117,13 +121,15 @@
             }
             return mults;
         }
-        function calcDarkMatterGain() {
+        // `mults` is optional. updateDisplay passes the multipliers it already computed this
+        // tick so the reset-button previews don't trigger 2 extra full recalculations per tick.
+        function calcDarkMatterGain(mults) {
             const base = Math.pow(gameState.cosmicEnergy, 0.13) / 1.8 + 1;
-            return base * calculateMultipliers().darkMatter;
+            return base * (mults || calculateMultipliers()).darkMatter;
         }
-        function calcQuantumLeapGain() {
+        function calcQuantumLeapGain(mults) {
             const base = Math.pow(gameState.darkMatter, 0.1) + 1;
-            return Math.floor(base * calculateMultipliers().quantum);
+            return Math.floor(base * (mults || calculateMultipliers()).quantum);
         }
         function performReset(type) {
             const s = gameState;
@@ -364,7 +370,7 @@
         }
         function gameLoop() {
             const s = gameState;
-            const tps = gameState.tickrate || 1;
+            const tps = s.tickrate || 1;
             s.bestCosmicEnergy = Math.max(s.bestCosmicEnergy, s.cosmicEnergy);
             const mults = calculateMultipliers();
             let eventBoost = 1;
@@ -385,7 +391,8 @@
                     }
                 }
             }
-            // Divide gains by tickrate so per-second rate stays constant
+            // All gains are divided by the tickrate, so the per-second rate is identical at
+            // 1 tick/s and 25 tick/s (the slider range). Multipliers are computed once per tick.
             const energyGain = Math.min(s.energyGeneration * mults.energy * eventBoost / tps, 1e100);
             const ageGain = Math.min(1 * mults.time / tps, 1000);
             s.cosmicEnergy = Math.min(s.cosmicEnergy + energyGain, 1e308);
@@ -393,85 +400,153 @@
             if (s.upgrades.darkMatterGen) {
                 const potential = Math.pow(s.cosmicEnergy, 0.13) + 1;
                 let genRate = 0.01;
-                const mCount = s.milestones.filter(m=>m).length;
+                const mCount = milestoneCount();
                 if (mCount >= 1) genRate += 0.02;
                 if (s.upgrades.ohItWasSlow) genRate += 0.04;
                 if (mCount >= 8) genRate += 0.08;
-                s.darkMatter += potential * genRate * mults.darkMatter / tps;
+                // Same 1e308 ceiling as cosmic energy, so dark matter can never overflow to Infinity
+                s.darkMatter = Math.min(s.darkMatter + potential * genRate * mults.darkMatter / tps, 1e308);
             }
             if (s.upgrades.thisCanBeGenerated) s.dust += 0.001 / tps;
             checkNotifications();
             checkChallengeCompletion();
             updateDisplay();
         }
+        // ---- Cached DOM lookups + "write only if changed" helpers -------------------------------
+        // updateDisplay runs on every tick (up to 25x/s). Looking up ~17 elements and assigning
+        // textContent/style each tick is wasteful when most values didn't change, and assigning the
+        // same string still dirties the DOM and triggers a style recalculation.
+        const uiCache = {};
+        function ui(id) {
+            if (!(id in uiCache)) uiCache[id] = document.getElementById(id);
+            return uiCache[id];
+        }
+        function uiSub(id, selector) {
+            const key = id + ' ' + selector;
+            if (!(key in uiCache)) {
+                const root = document.getElementById(id);
+                uiCache[key] = root ? root.querySelector(selector) : null;
+            }
+            return uiCache[key];
+        }
+        function uiTab(name) {
+            const key = 'tab:' + name;
+            if (!(key in uiCache)) uiCache[key] = document.querySelector('[data-tab="' + name + '"]');
+            return uiCache[key];
+        }
+        function setText(el, text) {
+            if (el && el.textContent !== text) el.textContent = text;
+        }
+        function setDisplay(el, display) {
+            if (el && el.style.display !== display) el.style.display = display;
+        }
         function updateDisplay() {
             const s = gameState;
+            // Computed once per call and reused for the reset-button gain previews below
             const mults = calculateMultipliers();
-            document.getElementById('cosmicEnergy').textContent = formatNumber(s.cosmicEnergy);
-            document.getElementById('energyGeneration').textContent = formatNumber(s.energyGeneration * mults.energy) + '/sec';
-            document.getElementById('universeAge').textContent = formatNumber(s.universeAge) + ' eons';
-            document.getElementById('ageGeneration').textContent = formatNumber(1 * mults.time) + ' eons/sec';
-            document.getElementById('darkMatter').textContent = formatNumber(s.darkMatter);
-            document.getElementById('quantumLeaps').textContent = formatNumber(s.quantumLeaps, true);
-            document.getElementById('dustAmount').textContent = formatNumber(s.dust);
-            document.getElementById('sparklesAmount').textContent = formatNumber(s.sparkles);
-            document.getElementById('dustCollections').textContent = s.dustCollections;
+            setText(ui('cosmicEnergy'), formatNumber(s.cosmicEnergy));
+            setText(ui('energyGeneration'), formatNumber(s.energyGeneration * mults.energy) + '/sec');
+            setText(ui('universeAge'), formatNumber(s.universeAge) + ' eons');
+            setText(ui('ageGeneration'), formatNumber(1 * mults.time) + ' eons/sec');
+            setText(ui('darkMatter'), formatNumber(s.darkMatter));
+            setText(ui('quantumLeaps'), formatNumber(s.quantumLeaps, true));
+            setText(ui('dustAmount'), formatNumber(s.dust));
+            setText(ui('sparklesAmount'), formatNumber(s.sparkles));
+            setText(ui('dustCollections'), String(s.dustCollections));
             const sparkleMulti = s.totalSparklesConverted >= 1 ? Math.pow(s.totalSparklesConverted / 100 + 1, 0.85) : 1;
-            const sparkleMultiEl = document.getElementById('sparkleMultiValue');
-            if (sparkleMultiEl) sparkleMultiEl.textContent = 'x' + formatNumber(sparkleMulti);
-            const convertToDustBtn = document.getElementById('convertToDust');
-            if (convertToDustBtn) convertToDustBtn.textContent = `💫 55 Sparkles → 1 Dust (${Math.floor(s.sparkles/55)}x)`;
+            setText(ui('sparkleMultiValue'), 'x' + formatNumber(sparkleMulti));
+            setText(ui('convertToDust'), `💫 55 Sparkles → 1 Dust (${Math.floor(s.sparkles/55)}x)`);
             updateDustButton();
-            const darkMatterBtn = document.getElementById('darkMatterReset');
-            const quantumBtn = document.getElementById('quantumLeap');
-            const darkMatterText = darkMatterBtn.querySelector('.reset-text');
-            const quantumText = quantumBtn.querySelector('.reset-text');
+            const darkMatterBtn = ui('darkMatterReset');
+            const quantumBtn = ui('quantumLeap');
+            const darkMatterText = uiSub('darkMatterReset', '.reset-text');
+            const quantumText = uiSub('quantumLeap', '.reset-text');
             if (s.cosmicEnergy >= 1000) {
-                darkMatterBtn.style.display = 'flex';
-                document.querySelector('[data-tab="dark-matter"]').style.display = 'block';
+                setDisplay(darkMatterBtn, 'flex');
+                setDisplay(uiTab('dark-matter'), 'block');
                 const canDarkMatter = s.cosmicEnergy >= 500000;
                 darkMatterBtn.disabled = !canDarkMatter;
                 darkMatterBtn.classList.toggle('affordable', canDarkMatter);
-                darkMatterText.textContent = canDarkMatter ? `Dark Matter (${formatNumber(calcDarkMatterGain())} DM)` : 'Need 500K Energy';
+                setText(darkMatterText, canDarkMatter ? `Dark Matter (${formatNumber(calcDarkMatterGain(mults))} DM)` : 'Need 500K Energy');
             }
             if (s.darkMatter >= 100 || s.upgrades.unlockQuantumForever) {
-                quantumBtn.style.display = 'flex';
-                document.querySelector('[data-tab="quantum"]').style.display = 'block';
+                setDisplay(quantumBtn, 'flex');
+                setDisplay(uiTab('quantum'), 'block');
                 const canQuantum = s.darkMatter >= 50000;
                 quantumBtn.disabled = !canQuantum;
                 quantumBtn.classList.toggle('affordable', canQuantum);
-                quantumText.textContent = canQuantum ? `Quantum Leap (${formatNumber(calcQuantumLeapGain(), true)} QL)` : 'Need 50K DM';
+                setText(quantumText, canQuantum ? `Quantum Leap (${formatNumber(calcQuantumLeapGain(mults), true)} QL)` : 'Need 50K DM');
             }
         }
+        const COST_LABELS = {cosmicEnergy: 'Energy', darkMatter: 'DM', quantumLeaps: 'QL', dust: 'Dust'};
+        // Everything about an upgrade card that can change while the card stays visible
+        function upgradeCardState(u, currencyMap) {
+            const s = gameState;
+            const lvl = s.upgrades[u.id] || 0;
+            const isMaxed = lvl >= u.maxLevel;
+            const canAfford = currencyMap[u.costType] >= u.cost && !isMaxed;
+            let boostText = '';
+            if (u.showBoost && lvl > 0 && typeof u.mult === 'function') {
+                boostText = ` <span style="color:#4fd3a7">(Current: x${formatNumber(u.mult(s))})</span>`;
+            }
+            return {
+                canAfford, isMaxed,
+                title: `${u.name}${lvl>0?'✓':''}`,
+                cost: isMaxed ? 'OWNED' : (u.cost === 0 ? 'FREE' : `${formatNumber(u.cost)} ${COST_LABELS[u.costType] || u.costType}`),
+                desc: `${u.effect}${boostText}`
+            };
+        }
+        function chaoticCardStyle() {
+            const pattern = Math.floor(Math.random() * 6) + 1;
+            const duration = (1.2 + Math.random() * 2).toFixed(2);
+            const delay = (Math.random() * duration).toFixed(2);
+            const timing = Math.random() < 0.5 ? 'ease-in-out' : 'linear';
+            return ` style="animation: chaoticFly${pattern} ${duration}s ${timing} infinite; animation-delay: -${delay}s; transition: none;"`;
+        }
+        // Update an existing card in place (no innerHTML re-parse of its SVG icon)
+        function applyUpgradeCardState(card, st) {
+            card.classList.toggle('affordable', st.canAfford);
+            card.classList.toggle('maxed', st.isMaxed);
+            const title = card.querySelector('.upgrade-title');
+            if (title.textContent !== st.title) title.textContent = st.title;
+            const cost = card.querySelector('.upgrade-cost');
+            if (cost.textContent !== st.cost) cost.textContent = st.cost;
+            const desc = card.querySelector('.upgrade-description');
+            // innerHTML serialises '&' as '&amp;', so compare a stored signature instead
+            if (desc.dataset.sig !== st.desc) {
+                desc.innerHTML = st.desc;
+                desc.dataset.sig = st.desc;
+            }
+        }
+        // Called every 5 s and after purchases. If the visible card list and the chaotic state are
+        // unchanged, the existing cards are updated in place; otherwise the grid is rebuilt.
         function renderUpgrades(containerId, upgrades) {
             const s = gameState;
             const container = document.getElementById(containerId);
             const currencyMap = {cosmicEnergy: s.cosmicEnergy, darkMatter: s.darkMatter, quantumLeaps: s.quantumLeaps, dust: s.dust};
             const isChaotic = s.activeChallenge === 'chaotic' && (containerId === 'cosmicUpgrades' || containerId === 'darkMatterUpgrades');
             const visibleUpgrades = upgrades.filter((u, i) => i === 0 || (s.upgrades[upgrades[i-1].id] || 0) > 0);
-            container.innerHTML = visibleUpgrades.map(u => {
-                const lvl = s.upgrades[u.id] || 0;
-                const currency = currencyMap[u.costType];
-                const canAfford = currency >= u.cost && lvl < u.maxLevel && (u.cost > 0 || u.cost === 0);
-                const isMaxed = lvl >= u.maxLevel;
-                let boostText = '';
-                if (u.showBoost && lvl > 0 && typeof u.mult === 'function') {
-                    boostText = ` <span style="color:#4fd3a7">(Current: x${formatNumber(u.mult(s))})</span>`;
-                }
-                let chaoticStyle = '';
-                if (isChaotic) {
-                    const pattern = Math.floor(Math.random() * 6) + 1;
-                    const duration = (1.2 + Math.random() * 2).toFixed(2);
-                    const delay = (Math.random() * duration).toFixed(2);
-                    const timing = Math.random() < 0.5 ? 'ease-in-out' : 'linear';
-                    chaoticStyle = ` style="animation: chaoticFly${pattern} ${duration}s ${timing} infinite; animation-delay: -${delay}s; transition: none;"`;
-                }
-                return `<div class="upgrade-card ${canAfford?'affordable':''} ${isMaxed?'maxed':''}" data-id="${u.id}"${chaoticStyle}>
+            const states = visibleUpgrades.map(u => upgradeCardState(u, currencyMap));
+
+            const children = container.children;
+            let inPlace = children.length === visibleUpgrades.length && (container.dataset.chaotic === '1') === isChaotic;
+            for (let i = 0; inPlace && i < children.length; i++) {
+                inPlace = children[i].dataset.id === visibleUpgrades[i].id;
+            }
+            if (inPlace) {
+                for (let i = 0; i < children.length; i++) applyUpgradeCardState(children[i], states[i]);
+                return;
+            }
+
+            container.dataset.chaotic = isChaotic ? '1' : '0';
+            container.innerHTML = visibleUpgrades.map((u, i) => {
+                const st = states[i];
+                return `<div class="upgrade-card${st.canAfford?' affordable':''}${st.isMaxed?' maxed':''}" data-id="${u.id}"${isChaotic ? chaoticCardStyle() : ''}>
                     <button class="showcase-btn" data-sc-type="upgrade" data-sc-id="${u.id}">🔍 Showcase</button>
                     <span class="upgrade-icon">${u.icon}</span>
-                    <div class="upgrade-title">${u.name}${lvl>0?'✓':''}</div>
-                    <div class="upgrade-cost">${isMaxed?'OWNED':u.cost===0?'FREE':`${formatNumber(u.cost)} ${u.costType.replace('cosmicEnergy','Energy').replace('darkMatter','DM').replace('quantumLeaps','QL').replace('dust','Dust')}`}</div>
-                    <div class="upgrade-description">${u.effect}${boostText}</div>
+                    <div class="upgrade-title">${st.title}</div>
+                    <div class="upgrade-cost">${st.cost}</div>
+                    <div class="upgrade-description">${st.desc}</div>
                 </div>`;
             }).join('');
         }
