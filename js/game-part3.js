@@ -455,7 +455,8 @@
             setText(ui('dustCollections'), String(s.dustCollections));
             const sparkleMulti = s.totalSparklesConverted >= 1 ? Math.pow(s.totalSparklesConverted / 100 + 1, 0.85) : 1;
             setText(ui('sparkleMultiValue'), 'x' + formatNumber(sparkleMulti));
-            setText(ui('convertToDust'), `💫 55 Sparkles → 1 Dust (${Math.floor(s.sparkles/55)}x)`);
+            // Icon lives in the button HTML; only the label span is rewritten (keeps the dizzy_glow SVG from being wiped)
+            setText(ui('convertToDustText'), `55 Sparkles → 1 Dust (${Math.floor(s.sparkles/55)}x)`);
             updateDustButton();
             const darkMatterBtn = ui('darkMatterReset');
             const quantumBtn = ui('quantumLeap');

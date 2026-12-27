@@ -234,7 +234,7 @@
             const dustFieldUpgrades = [
                 {id: 'df_value', name: 'Value', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l-3 6 6 12 6-12-3-6"/></svg>', desc: '+0.2 sparkles per click per level', base: 72, priceScale: 1.6, maxLevel: 10},
                 {id: 'df_spawn', name: 'Spawn Time', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 3h6"/></svg>', desc: '/1.12 spawn time per level', base: 48, priceScale: 1.5, maxLevel: 8},
-                {id: 'df_greater', name: 'Greater', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M3 17l5-5 4 4 7-7M16 9h3v3"/></svg>', desc: 'x1.2 sparkle size & +1 max sparkles per level', base: 84, priceScale: 1.8, maxLevel: 7},
+                {id: 'df_greater', name: 'Greater', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18L3 17l5-5 4 4 7-7M16 9h3v3"/></svg>', desc: 'x1.2 sparkle size & +1 max sparkles per level', base: 84, priceScale: 1.8, maxLevel: 7},
                 {id: 'df_dustValueTime', name: 'Dust Value & Time', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', desc: '+2 dust on collect & /1.08 collect time per level', base: 120, priceScale: 1.4, maxLevel: 10}
             ];
             function getDFLevel(id) { return gameState.upgrades[id] || 0; }
@@ -330,13 +330,15 @@
             }
             function updateRespecButton() {
                 const btn = document.getElementById('respecBtn');
+                // Only rewrite the label span so the static refresh_glow SVG icon survives (btn.textContent would wipe it)
+                const label = document.getElementById('respecBtnText');
                 if (canRespec()) {
                     btn.disabled = false;
-                    btn.textContent = '🔄 Respec';
+                    label.textContent = 'Respec';
                 } else {
                     const remaining = Math.ceil((60000 - (Date.now() - gameState.lastRespec)) / 1000);
                     btn.disabled = true;
-                    btn.textContent = `🔄 Respec (${remaining}s)`;
+                    label.textContent = `Respec (${remaining}s)`;
                 }
             }
             function performRespec() {
