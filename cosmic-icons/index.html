@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Cosmic Upgrade Tree
+    </title>
+    <link rel="stylesheet" href="css/style-part1.css" />
+    <link rel="stylesheet" href="css/style-part2.css" />
+  </head>
+  <body>
+    <div class="time-has-come-overlay" id="timeHasComeOverlay">
+      <div class="time-has-come-text" id="timeHasComeText"></div>
+    </div>
+    <div class="stars" id="stars">
+    </div>
+    <div class="container">
+      <h1 class="title">
+        COSMIC UPGRADE TREE
+      </h1>
+      <p class="subtitle">
+        • Idle Universe Simulator •
+      </p>
+      <div class="main-stats">
+        <div class="stat-card">
+          <div class="stat-label">
+            Cosmic Energy
+          </div>
+          <div class="stat-value" id="cosmicEnergy">
+            1.00
+          </div>
+          <div class="stat-sub" id="energyGeneration">
+            0.00/sec
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">
+            Universe Age
+          </div>
+          <div class="stat-value" id="universeAge">
+            0.00 eons
+          </div>
+          <div class="stat-sub" id="ageGeneration">
+            0.00 eons/sec
+          </div>
+        </div>
+      </div>
+      <div class="buttons-row">
+        <button class="reset-button" id="darkMatterReset" style="display:none;">
+          <span class="reset-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7 7 .5-5.5 4.5L18 21l-6-4-6 4 1.5-7L2 9.5 9 9z"/></svg></span>
+          <span class="reset-text">Dark Matter</span>
+        </button>
+        <button class="reset-button" id="quantumLeap" style="display:none;">
+          <span class="reset-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 6-7 14L5 8zM5 8h14M12 2v20"/></svg></span>
+          <span class="reset-text">Quantum Leap</span>
+        </button>
+      </div>
+      <div class="tabs">
+        <div class="tab active" data-tab="cosmic-research">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14M8 18l4-10 3 1-3 8zM13 6l3 1-2 5-3-1z"/><circle cx="9" cy="16" r="2"/></svg></span>
+          <span class="tab-text">Cosmic Upgrades</span>
+        </div>
+        <div class="tab" data-tab="dark-matter" style="display:none;">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-12-7 6 6 0 0 0 12 7z"/></svg></span>
+          <span class="tab-text">Dark Matter</span>
+        </div>
+        <div class="tab" data-tab="quantum" style="display:none;">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 6-7 14L5 8zM5 8h14M12 2v20"/></svg></span>
+          <span class="tab-text">Quantum Leap</span>
+        </div>
+        <div class="tab" data-tab="power" style="display:none;">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+          <span class="tab-text">Power</span>
+        </div>
+        <div class="tab" data-tab="dust">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 5L19 9.5 13.5 11 12 16l-1.5-5L5 9.5 10.5 8z"/><path d="M19 14l.7 2L22 16.7 20 17.4 19.3 19.5 18.6 17.4 16.7 16.7 18.6 16z"/></svg></span>
+          <span class="tab-text">Dust</span>
+        </div>
+        <div class="tab" data-tab="challenges" style="display:none;">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M9 20h6M10 15v5M14 15v5"/></svg></span>
+          <span class="tab-text">Challenges</span>
+        </div>
+        <div class="tab" data-tab="settings">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+          <span class="tab-text">Settings</span>
+        </div>
+        <div class="tab" data-tab="test">
+          <span class="tab-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 21h16L14 9V3M7.5 15h9"/></svg></span>
+          <span class="tab-text">Test</span>
+        </div>
+      </div>
+      <div class="tab-content active" id="cosmic-research">
+        <div class="upgrades-grid" id="cosmicUpgrades">
+        </div>
+      </div>
+      <div class="tab-content" id="dark-matter">
+        <div class="stat-card" style="margin-bottom:20px;">
+          <div class="stat-label">
+            Dark Matter
+          </div>
+          <div class="stat-value" id="darkMatter">
+            0.00
+          </div>
+        </div>
+        <div class="upgrades-grid" id="darkMatterUpgrades">
+        </div>
+      </div>
+      <div class="tab-content" id="quantum">
+        <div class="stat-card" style="margin-bottom:20px;">
+          <div class="stat-label">
+            Quantum Leaps
+          </div>
+          <div class="stat-value" id="quantumLeaps">
+            0
+          </div>
+        </div>
+        <div class="upgrades-grid" id="quantumUpgrades">
+        </div>
+        <div id="milestones" style="margin-top:30px;">
+        </div>
+      </div>
+      <div class="tab-content" id="power">
+        <div class="stat-card" style="margin-bottom:20px;">
+          <div class="stat-label">
+            Power Upgrades
+          </div>
+          <div class="stat-value" style="font-size:1rem;color:#b0bec5;">
+            Not so cheap
+          </div>
+        </div>
+        <div class="upgrades-grid" id="powerUpgrades">
+        </div>
+      </div>
+      <div class="tab-content" id="dust">
+        <div style="display:flex;gap:20px;margin-bottom:20px;flex-wrap:wrap;">
+          <div class="stat-card" style="flex:1;min-width:150px;">
+            <div class="stat-label">
+              Dust
+            </div>
+            <div class="stat-value" id="dustAmount">
+              0
+            </div>
+          </div>
+          <div class="stat-card" style="flex:1;min-width:150px;">
+            <div class="stat-label">
+              Sparkles
+            </div>
+            <div class="stat-value" id="sparklesAmount">
+              0
+            </div>
+          </div>
+          <div class="stat-card" style="flex:1;min-width:150px;">
+            <div class="stat-label">
+              Collections
+            </div>
+            <div class="stat-value" id="dustCollections">
+              0
+            </div>
+          </div>
+        </div>
+        <div class="buttons-row" style="margin-bottom:15px;">
+          <button class="main-button" id="collectDustBtn">
+             Collect Dust
+          </button>
+        </div>
+        <div class="buttons-row" style="margin-bottom:30px;">
+          <button class="main-button" id="convertToDust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l-3 6 6 12 6-12-3-6"/></svg> 55 Sparkles → 1 Dust (0x)
+          </button>
+          <button class="main-button" id="convertToMulti">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 5L19 9.5 13.5 11 12 16l-1.5-5L5 9.5 10.5 8z"/><path d="M19 14l.7 2L22 16.7 20 17.4 19.3 19.5 18.6 17.4 16.7 16.7 18.6 16z"/></svg> Sparkles → CS Multi (
+            <span id="sparkleMultiValue">            x1.00
+</span>
+            )
+          </button>
+          <button class="respec-button" id="respecBtn" title="Reset dust upgrades, dust field upgrades, and sparkle CS multi — refunds everything spent. 1 minute cooldown.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19l-3-5 3-2M4 14l3 5h6l1-2M17 5l3 5-3 2M20 10l-3-5h-6l-1 2"/></svg> Respec
+          </button>
+        </div>
+        <div class="upgrades-grid" id="dustUpgrades">
+        </div>
+        <div style="margin-top:30px;text-align:center;">
+          <h3 style="color:#64ffda;margin-bottom:15px;">
+             Dust Field
+          </h3>
+          <p style="color:#b0bec5;margin-bottom:15px;font-size:0.9rem;">
+            Click sparkles to gain
+            <span id="dustFieldValue">            1.00
+</span>
+            sparkles each!
+          </p>
+        </div>
+        <div class="dust-field" id="dustField">
+        </div>
+        <div class="upgrades-grid" id="dustFieldUpgrades" style="margin-top:20px;">
+        </div>
+      </div>
+      <div class="tab-content" id="challenges">
+        <div class="stat-card" style="margin-bottom:20px;">
+          <div class="stat-label">
+            Challenges
+          </div>
+          <div class="stat-value" style="font-size:1rem;color:#b0bec5;">
+            Test your skills under special restrictions for powerful permanent rewards
+          </div>
+        </div>
+        <div class="upgrades-grid" id="challengesGrid">
+        </div>
+      </div>
+      <div class="tab-content" id="settings">
+        <div style="text-align:center;margin-bottom:30px;">
+          <h2 style="color:var(--glow-primary);font-size:1.8rem;text-shadow:0 0 15px var(--glow-primary);margin-bottom:8px;letter-spacing:2px;">
+            ⚙️ SETTINGS
+          </h2>
+          <p style="color:var(--glow-secondary);opacity:0.8;font-size:0.95rem;">
+            Customize your cosmic experience
+          </p>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-panel">
+            <div class="settings-panel-header">
+              <span class="settings-panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v18M15 3v18M4 8h16M4 16h16"/></svg></span>
+              <div>
+                <div class="settings-panel-title">Notation</div>
+                <div class="settings-panel-subtitle">How numbers are displayed</div>
+              </div>
+            </div>
+            <div class="settings-panel-body">
+              <div class="segmented-control">
+                <button class="segmented-btn active" id="notationDefault">
+                  <span style="font-size:1.3rem;">📋</span>
+                  <div>
+                    <div style="font-weight:bold;font-size:0.95rem;">Default</div>
+                    <div style="font-size:0.75rem;opacity:0.85;">K, M, B, T, QA...</div>
+                  </div>
+                </button>
+                <button class="segmented-btn" id="notationScientific">
+                  <span style="font-size:1.3rem;">🔬</span>
+                  <div>
+                    <div style="font-weight:bold;font-size:0.95rem;">Scientific</div>
+                    <div style="font-size:0.75rem;opacity:0.85;">1.00e+3</div>
+                  </div>
+                </button>
+              </div>
+              <div class="settings-info">
+                Current: <span id="currentNotation" style="color:var(--glow-primary);font-weight:bold;">Default</span>
+                <br />
+                <span style="font-size:0.8rem;opacity:0.8;">Default: K, M, B, T, QA, QI, SX, SP, OC, NO, DE, then scientific. Scientific: 1.00e+3 from start.</span>
+              </div>
+              <div class="volume-control">
+                <div class="settings-panel-title" style="font-size:1rem;margin-bottom:5px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17a10 10 0 0 1 0-10M9 14a5 5 0 0 1 0-4M18 17a10 10 0 0 0 0-10M15 14a5 5 0 0 0 0-4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg> Sound Volume</div>
+                <div class="settings-panel-subtitle">Controls all audio (music, SFX, challenge music)</div>
+                <input type="range" min="0" max="100" value="20" class="volume-slider" id="soundVolumeSlider" />
+                <div class="volume-display">
+                    <span>Mute</span>
+                    <span class="volume-value" id="soundVolumeValue">20%</span>
+                    <span>Max</span>
+                </div>
+              </div>
+            </div>
+          </div>
+                    <div class="settings-panel">
+            <div class="settings-panel-header">
+              <span class="settings-panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+              <div>
+                <div class="settings-panel-title">Modify</div>
+                <div class="settings-panel-subtitle">Stars, colors &amp; performance</div>
+              </div>
+            </div>
+            <div class="settings-panel-body">
+              <div class="settings-panel-title" style="font-size:1rem;margin-bottom:5px;">Stars on screen</div>
+              <div class="settings-panel-subtitle">Number of background stars (0-200, default 155)</div>
+              <input type="range" min="0" max="200" value="155" class="volume-slider" id="starsSlider" />
+              <div class="volume-display"><span>0</span><span class="volume-value" id="starsValue">155</span><span>200</span></div>
+              <div class="settings-panel-title" style="font-size:1rem;margin:15px 0 5px;">Tickrate</div>
+              <div class="settings-panel-subtitle">Game updates per second (1-25, default 10)</div>
+              <input type="range" min="1" max="25" value="10" class="volume-slider" id="tickrateSlider" />
+              <div class="volume-display"><span>1x</span><span class="volume-value" id="tickrateValue">10</span><span>25x</span></div>
+              <hr style="border:none;border-top:1px solid rgba(var(--glow-primary-rgb), 0.2);margin:20px 0;">
+              <!-- Colors section removed -->
+              <hr style="border:none;border-top:1px solid rgba(var(--glow-primary-rgb), 0.2);margin:15px 0;">
+              <div class="settings-panel-title" style="font-size:1rem;margin-bottom:5px;">Font</div>
+              <div class="settings-panel-subtitle" style="margin-bottom:8px;">Choose the game typeface</div>
+              <select id="fontSelect" style="width:100%;padding:8px;border:1px solid rgba(var(--glow-primary-rgb), 0.3);border-radius:6px;background:rgba(0,0,0,0.5);color:var(--glow-primary);font-size:0.9rem;cursor:pointer;">
+                <option value="'Courier New', monospace">Courier New (default)</option>
+                <option value="'Orbitron', sans-serif">Orbitron</option>
+                <option value="'Press Start 2P', monospace">Press Start 2P</option>
+                <option value="'Audiowide', sans-serif">Audiowide</option>
+                <option value="'Rajdhani', sans-serif">Rajdhani</option>
+                <option value="'Exo 2', sans-serif">Exo 2</option>
+                <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
+                <option value="'VT323', monospace">VT323</option>
+                <option value="'Major Mono Display', monospace">Major Mono Display</option>
+                <option value="'Space Mono', monospace">Space Mono</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Impact, sans-serif">Impact</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-panel">
+            <div class="settings-panel-header">
+              <span class="settings-panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14M8 18l4-10 3 1-3 8zM13 6l3 1-2 5-3-1z"/><circle cx="9" cy="16" r="2"/></svg></span>
+              <div>
+                <div class="settings-panel-title">Credits</div>
+                <div class="settings-panel-subtitle">Music &amp; audio attribution</div>
+              </div>
+            </div>
+            <div class="settings-panel-body">
+              <div style="color:#b0bec5;font-size:0.9rem;line-height:1.8;">
+                <div><span style="color:var(--glow-primary);font-weight:bold;">Background Music</span><br>                "Space Ambient — New Planet" — Space Ambient collection</div>
+                <div style="margin-top:10px;"><span style="color:var(--glow-primary);font-weight:bold;">Challenge Music</span><br>                "Fight Fight Fight C" — Keith Morrissey</div>
+                <div style="margin-top:10px;"><span style="color:var(--glow-primary);font-weight:bold;">Bodyworks</span><br>                "Bodyworks" — Nikolo Kotzev</div>
+              </div>
+            </div>
+          </div>
+          <div class="settings-panel settings-panel-danger">
+            <div class="settings-panel-header">
+              <span class="settings-panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 21h20zM12 9v6M12 18v.5"/></svg></span>
+              <div>
+                <div class="settings-panel-title" style="color:var(--glow-accent);">Data Management</div>
+                <div class="settings-panel-subtitle">Reset your progress</div>
+              </div>
+            </div>
+            <div class="settings-panel-body">
+              <div class="settings-warning-text">
+                Resets ALL progress including energy, dark matter, quantum leaps, dust, upgrades, and milestones.
+                Persistent dust upgrades are preserved. Challenges are reset. Requires 5 rapid clicks to confirm.
+              </div>
+              <button class="main-button" id="dataReset" style="background:linear-gradient(135deg,#ff6b9d,#ff4757);width:100%;">
+                🗑️ Data Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-content" id="test">
+        <div style="text-align:center;margin-bottom:30px;">
+          <h2 style="color:var(--glow-primary);font-size:1.8rem;text-shadow:0 0 15px var(--glow-primary);margin-bottom:8px;letter-spacing:2px;">
+            TEST
+          </h2>
+          <p style="color:var(--glow-secondary);opacity:0.8;font-size:0.95rem;">
+            Reset a single currency back to its starting value — upgrades, milestones and other stats are kept
+          </p>
+        </div>
+        <div class="buttons-row" style="margin-bottom:15px;">
+          <button class="main-button" id="testResetAge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Reset Universe Age</button>
+          <button class="main-button" id="testResetEnergy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Reset Cosmic Energy</button>
+          <button class="main-button" id="testResetDarkMatter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-12-7 6 6 0 0 0 12 7z"/></svg> Reset Dark Matter</button>
+          <button class="main-button" id="testResetQuantum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 6-7 14L5 8zM5 8h14M12 2v20"/></svg> Reset Quantum Leap</button>
+        </div>
+      </div>
+    </div>
+    <audio id="bgMusic" loop="" preload="auto">
+      <source src="assets/Space%20Ambient%20Music%20for%20relaxing%20or%20study%20%20New%20Planet%20(Short%20Version)%20(1).mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="quantumSFX" preload="auto">
+      <source src="assets/Quantumleapreset.mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="darkMatterSFX" preload="auto">
+      <source src="assets/DarkMatterReset.mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="challengeMusic" loop="" preload="auto">
+      <source src="assets/Fight Fight Fight C [5JwAdpGMsWQ].mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="bodyworksMusic" loop="" preload="auto">
+      <source src="assets/Bodyworks.mp3" type="audio/mpeg" />
+    </audio>
+    <div class="showcase-overlay" id="showcaseOverlay">
+      <div class="showcase-modal" id="showcaseModal">
+        <button class="showcase-close" id="showcaseClose" title="Close (Esc)">
+          ×
+        </button>
+        <div class="showcase-bg-emoji" id="showcaseBgEmoji">
+        </div>
+        <div class="showcase-content" id="showcaseContent">
+        </div>
+        <div class="showcase-timer-bar" id="showcaseTimerBar">
+        </div>
+      </div>
+    </div>
+    <div class="notification" id="notification">
+    </div>
+    <script src="js/icons.js"></script>
+    <script src="js/game-part1.js"></script>
+    <script src="js/game-part1b.js"></script>
+    <script src="js/game-part2.js"></script>
+    <script src="js/game-part3.js"></script>
+    <script src="js/game-part4.js"></script>
+  </body>
+</html>
+    
