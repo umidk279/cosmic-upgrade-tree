@@ -139,11 +139,11 @@
             'x3 dark matter', 'x2 all resources', 'x5 cosmic energy', 'x10 all resources'
         ];
         const notifications = [
-            {key: 'trillion', threshold: 1e12, resource: 'cosmicEnergy', msg: '🌌 First trillion energy!'},
-            {key: '100trillion', threshold: 1e14, resource: 'cosmicEnergy', msg: '🔬 100 trillion! Quantum unlocked!'},
-            {key: 'scientific', threshold: 1e15, resource: 'cosmicEnergy', msg: '🔬 Scientific notation enabled!'},
-            {key: 'ultimate', threshold: 1e40, resource: 'cosmicEnergy', msg: '🌟 ULTIMATE: 1e40 achieved!'},
-            {key: 'quantumSci', threshold: 1e15, resource: 'quantumLeaps', msg: '🔬 Quantum scientific notation!'}
+            {key: 'trillion', threshold: 1e12, resource: 'cosmicEnergy', msg: ' First trillion energy!'},
+            {key: '100trillion', threshold: 1e14, resource: 'cosmicEnergy', msg: ' 100 trillion! Quantum unlocked!'},
+            {key: 'scientific', threshold: 1e15, resource: 'cosmicEnergy', msg: ' Scientific notation enabled!'},
+            {key: 'ultimate', threshold: 1e40, resource: 'cosmicEnergy', msg: ' ULTIMATE: 1e40 achieved!'},
+            {key: 'quantumSci', threshold: 1e15, resource: 'quantumLeaps', msg: ' Quantum scientific notation!'}
         ];
         // Number-name tiers for the default notation. Hoisted to module scope because
         // formatNumber runs ~10x per tick and used to rebuild this array on every call.
@@ -468,14 +468,14 @@
             gameState.dust += gain;
             gameState.dustCollections++;
             gameState.lastDustCollection = Date.now();
-            showNotification(`✨ Collected ${gain} Dust! (#${gameState.dustCollections})`);
+            showNotification(` Collected ${gain} Dust! (#${gameState.dustCollections})`);
             updateDisplay();
         }
         function updateDustButton() {
             const btn = ui('collectDustBtn');
             if (canCollectDust()) {
                 btn.disabled = false;
-                setText(btn, `✨ Collect ${getDustGain()} Dust (Ready!)`);
+                setText(btn, ` Collect ${getDustGain()} Dust (Ready!)`);
             } else {
                 btn.disabled = true;
                 const remaining = getDustTime() - (Date.now() - gameState.lastDustCollection);
