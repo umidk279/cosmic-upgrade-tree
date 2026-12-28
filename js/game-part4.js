@@ -275,7 +275,7 @@
                 if (gameState.sparkles < cost || lvl >= dfu.maxLevel) return;
                 gameState.sparkles -= cost;
                 gameState.upgrades[dfu.id] = lvl + 1;
-                showNotification(`💎 ${dfu.name} Level ${lvl + 1}!`);
+                showNotification(` ${dfu.name} Level ${lvl + 1}!`);
                 // Restart spawn timer with new interval
                 clearInterval(spawnTimer);
                 spawnTimer = setInterval(spawnSparkle, getDustSpawnInterval());
@@ -283,7 +283,18 @@
                 renderDustFieldUpgrades();
                 updateDustFieldText();
             };
-                        const dustSparkleIcons = ['<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 4.5 2.5 6 7 7-4.5 1-6 2.5-7 7-1-4.5-2.5-6-7-7 4.5-1 6-2.5 7-7z" stroke="none"/></svg>', '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 4-6 4-3 6-3-6-6-4 6-4z" stroke="none"/></svg>', '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v8h8v4h-8v8h-4v-8H2v-4h8z" stroke="none"/></svg>', '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5" stroke="none"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>'];
+                       const star = 'M12 1C12.6 8 16 11.4 23 12C16 12.6 12.6 16 12 23C11.4 16 8 12.6 1 12C8 11.4 11.4 8 12 1Z';
+const sparkleSvg = body => `<svg viewBox="0 0 24 24" fill="currentColor">${body}</svg>`;
+const dustSparkleIcons = [
+    // classic glint with a white core
+    sparkleSvg(`<path d="${star}"/><circle cx="12" cy="12" r="2" fill="#fff"/>`),
+    // eight-point star
+    sparkleSvg(`<path d="${star}"/><path d="${star}" opacity="0.6" transform="translate(12 12) rotate(45) scale(0.6) translate(-12 -12)"/>`),
+    // cluster of three
+    sparkleSvg(`<path d="${star}" transform="translate(0 4) scale(0.75)"/><path d="${star}" transform="translate(13 1) scale(0.4)"/><path d="${star}" transform="translate(15 15) scale(0.3)"/>`),
+    // glowing orb with a flare
+    sparkleSvg(`<circle cx="12" cy="12" r="6" opacity="0.25"/><path d="${star}"/><circle cx="12" cy="12" r="3" fill="#fff"/>`)
+];
             function spawnSparkle() {
                 const sparkles = dustField.querySelectorAll('.dust-sparkle:not(.pop)');
                 if (sparkles.length >= getDustMaxSparkles()) return;
@@ -313,7 +324,7 @@
                 const converts = Math.floor(gameState.sparkles / 55);
                 gameState.sparkles -= converts * 55;
                 gameState.dust += converts;
-                showNotification(`💫 Converted ${converts * 55} Sparkles to ${converts} Dust!`);
+                showNotification(` Converted ${converts * 55} Sparkles to ${converts} Dust!`);
                 updateDisplay();
             };
             document.getElementById('convertToMulti').onclick = () => {
@@ -322,7 +333,7 @@
                 gameState.sparkles -= amount;
                 gameState.totalSparklesConverted += amount;
                 const multi = Math.pow(gameState.totalSparklesConverted / 100 + 1, 0.85);
-                showNotification(`🔥 Converted ${amount} Sparkles to Multi! (x${formatNumber(multi)} energy)`);
+                showNotification(` Converted ${amount} Sparkles to Multi! (x${formatNumber(multi)} energy)`);
                 updateDisplay();
             };
             function canRespec() {
