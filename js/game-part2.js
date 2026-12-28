@@ -159,11 +159,11 @@
             // Scientific notation mode (from start, e.g. 1.00e+3)
             if (gameState.notationMode === 'scientific') {
                 if (num < 1000) return isQL ? Math.floor(num).toString() : num.toFixed(2);
-                return num.toExponential(2);
+                return num.toExponential(2).replace('e+', 'e')
             }
             // Default mode: named tiers up to decillion (DE), then scientific
             const tier = NUMBER_TIERS.find(t => num >= t.t);
-            if (tier.sci) return num.toExponential(2);
+            if (tier.sci) return num.toExponential(2).replace('e+', 'e');
             const val = tier.t ? num/tier.t : num;
             return (isQL && num < 1000 ? Math.floor(val) : val.toFixed(2)) + tier.s;
         }
