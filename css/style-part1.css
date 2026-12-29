@@ -1,11 +1,10 @@
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Press+Start+2P&family=Audiowide&family=Rajdhani:wght@400;600&family=Exo+2:wght@400;700&family=Bebas+Neue&family=VT323&family=Major+Mono+Display&family=Space+Mono&display=swap');
 
       :root {
-            --glow-primary: #64ffda;
-            --glow-secondary: #4fd3a7;
-            --glow-accent: #ff6b9d;
-            --glow-primary-rgb: 100, 255, 218;
-            --glow-secondary-rgb: 79, 211, 167;
+           --glow-primary: #64b5ff;
+--glow-secondary: #4f8fd3;
+--glow-primary-rgb: 100, 181, 255;
+--glow-secondary-rgb: 79, 143, 211;
             --glow-accent-rgb: 255, 107, 157;
             --bg-dark: #0a0a2e;
             --bg-darker: #000000;
