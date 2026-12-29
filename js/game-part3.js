@@ -488,7 +488,7 @@
             const canAfford = currencyMap[u.costType] >= u.cost && !isMaxed;
             let boostText = '';
             if (u.showBoost && lvl > 0 && typeof u.mult === 'function') {
-                boostText = ` <span style="color:#4fd3a7">(Current: x${formatNumber(u.mult(s))})</span>`;
+                boostText = ` <span style="color:#4fa3f5">(Current: x${formatNumber(u.mult(s))})</span>`;
             }
             return {
                 canAfford, isMaxed,
@@ -567,7 +567,7 @@
                     <div class="power-level">Level ${lvl}/${pu.maxLevel}</div>
                     <div class="upgrade-cost">${isMaxed?'MAXED':`${formatNumber(cost)} Energy`}</div>
                     <div class="upgrade-description">${pu.desc}</div>
-                    ${boost ? `<div style="color:#4fd3a7;margin-top:8px;font-weight:bold;">${boost}</div>` : ''}
+                    ${boost ? `<div style="color:#4fa3f5;margin-top:8px;font-weight:bold;">${boost}</div>` : ''}
                 </div>`;
             }).join('');
         }
@@ -602,7 +602,7 @@
             if (!gameState.upgrades.unlockMilestones) return;
             const container = document.getElementById('milestones');
             const s = gameState;
-            container.innerHTML = '<h3 style="color:#64ffda;margin-bottom:20px;text-align:center;">🏆 MILESTONES</h3>' +
+            container.innerHTML = '<h3 style="color:#64b5ff;margin-bottom:20px;text-align:center;">🏆 MILESTONES</h3>' +
                 Array.from({length: 20}, (_, i) => {
                     const req = getMilestoneReq(i);
                     const completed = s.totalQuantumLeaps >= req;
